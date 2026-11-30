@@ -105,17 +105,18 @@ class SchulmanagerClient:
         return dk.hex()
 
     async def login(self) -> None:
-        """Authenticate and obtain a JWT token."""
-        salt = await self._get_salt()
-        salted_hash = self._generate_salted_hash(self.password, salt)
+        """Authenticate and obtain a JWT token.
 
+        Schulmanager removed the get-salt/PBKDF2 step; ``/api/login`` now takes
+        ``hash: null`` together with the plaintext password.
+        """
         client = await self._client()
         resp = await client.post(
             LOGIN_URL,
             json={
                 "emailOrUsername": self.email,
                 "password": self.password,
-                "hash": salted_hash,
+                "hash": None,
                 "mobileApp": False,
             },
         )
